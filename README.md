@@ -9,6 +9,12 @@
 - `wolf/`, `medusa/`, `priest/`, `grave/`, `grd/` וקובצי `*-model.js`: מפלצות וכוחות
 - `moves.js`: תנועות, `audio.js`: צלילים, `tex.js`: טקסטורות, `pics.js`: תמונות לתפריט
 
+- `models/`: דפי המודלים המקוריים: `new-fighters` (13 לוחמים), `guardian` (השומר), `phoenix` (פיניקס), `dawn-whale` (לווייתן השחר)
+- `images/`: תמונות הדמויות והכוחות כקבצים נפרדים
+- `IDEAS.md`: לוחמים, כוחות ומה נשאר להכניס
+
+המשחק עצמו לא משתמש ב-`models/` וב-`images/`. הם כאן להמשך הפיתוח.
+
 three.js, three-vrm והגופנים נטענים מהרשת, ולכן צריך חיבור לאינטרנט.
 
 מקור: https://claude.ai/artifact/3zg3Ud1qC78QR3fxW1Gdnb (גרסה 1798830358-462a)

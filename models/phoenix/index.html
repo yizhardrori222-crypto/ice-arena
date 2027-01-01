@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>פיניקס, הכלב של פרעה</title>
+<meta name="claude:search" content="A 3D character viewer for Phoenix, a huge jackal-headed war god in engraved gold, glass and linen, with a crescent sword and a turning sun behind him. Turn him around, zoom in, and play his stances, sword blows and strikes in a torchlit temple at dusk. Hebrew interface.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Assistant:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1a1016;color:#ffe9c4;color-scheme:dark;font:600 16px/1.4 Assistant,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1{position:fixed;top:calc(14px + env(safe-area-inset-top));right:18px;margin:0;font:700 clamp(40px,11vw,60px)/.9 Karantina,Impact,sans-serif;color:#ffcf6b;text-shadow:0 3px 0 #4a2608;pointer-events:none}
+h1 small{display:block;font:600 16px/1.3 Assistant,sans-serif;color:#ffe9c4;text-shadow:0 1px 3px #000}
+nav{position:fixed;inset-inline:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:0 14px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+nav button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#2b1a22e6;color:#ffe9c4;font:inherit;cursor:pointer}nav button[aria-pressed=true]{background:#ffcf6b;color:#2a1405}nav button:focus-visible{outline:3px solid #35e0a0;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#1a1016;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas><h1>פיניקס<small>הכלב של פרעה</small></h1><nav id="n"></nav><div id="load" role="status">טוען את פיניקס…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="view.js"></script></body></html>

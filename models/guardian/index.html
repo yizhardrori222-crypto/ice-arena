@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>השומר</title>
+<meta name="claude:search" content="A 3D character viewer for the Guardian (השומר), the ghost of a knight who died inside his armour: torn blue-black iron, a broken mask with a skull behind it, a sword still in his chest, chains, rags and a jagged spear. He floats over a moonlit battlefield, watches the camera and hunts it. Hebrew interface.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@900&family=Assistant:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b1119;color:#dbe8f7;color-scheme:dark;font:600 16px/1.4 Assistant,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1{position:fixed;top:calc(14px + env(safe-area-inset-top));right:18px;margin:0;font:900 clamp(40px,11vw,60px)/1 'Frank Ruhl Libre',serif;color:#e9f2ff;text-shadow:0 0 24px #2f7fd6;pointer-events:none}
+h1 small{display:block;font:600 16px/1.3 Assistant,sans-serif;color:#e9f2ff}
+nav{position:fixed;inset-inline:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:0 14px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+nav button{flex:none;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#111b2be8;color:#d5e4f7;font:inherit;cursor:pointer}nav button[aria-pressed=true]{background:#9fd0ff;color:#061222}nav button:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0b1119;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas><h1>השומר<small>הוא מת בתוך השריון</small></h1><nav id="n"></nav><div id="load" role="status">הוא מתעורר…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="view.js"></script></body></html>
