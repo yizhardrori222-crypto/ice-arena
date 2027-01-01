@@ -2,6 +2,8 @@
 
 משחק קרבות תלת־ממדי בדפדפן, עם דמויות, מפלצות וכוחות מיוחדים. עדיין בפיתוח.
 
+**לשחק:** https://yizhardrori222-crypto.github.io/ice-arena/
+
 הרצה: `python3 -m http.server 8080` ואז לפתוח את http://localhost:8080
 
 - `index.html`: המשחק עצמו, הממשק והלווייתן
@@ -17,4 +19,4 @@
 
 three.js, three-vrm והגופנים נטענים מהרשת, ולכן צריך חיבור לאינטרנט.
 
-מקור: https://claude.ai/artifact/3zg3Ud1qC78QR3fxW1Gdnb (גרסה 1798830358-462a)
+קרדיטים: הדמויות הן דמויות לדוגמה של VRoid (CC0), התנועות מ-Mesh2Motion (CC0), הצלילים מהקלטות CC0, והסימנים המצריים מ-Noto Sans Egyptian Hieroglyphs (SIL OFL 1.1).
