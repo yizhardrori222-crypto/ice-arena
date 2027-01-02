@@ -7,6 +7,7 @@ def wr(f, s): open(f, 'w', encoding='utf-8', newline='').write(s)
 def tag(s): return hashlib.sha256(s.encode()).hexdigest()[:6]
 g = re.sub(r"rtc\.js\?v=\w+", 'rtc.js?v=' + tag(rd('rtc.js')), rd('game.js'))
 g = re.sub(r"career\.js\?v=\w+", 'career.js?v=' + tag(rd('career.js')), g)
+g = re.sub(r"crate\.js(\?v=\w+)?'", "crate.js?v=" + tag(rd('crate.js')) + "'", g)
 v = tag(re.sub(r"const VER='\w*'", "const VER=''", g))
 wr('game.js', re.sub(r"const VER='\w*'", "const VER='" + v + "'", g))
 s = re.sub(r'game\.js\?v=\w+', 'game.js?v=' + v, rd('index.html'))
