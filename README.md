@@ -15,7 +15,7 @@
 - `index.html`: הממשק, `game.js`: המשחק עצמו, `rtc.js`: החיבור לחברים, `career.js`: 100 השלבים, הנדירות, הרמות והחבילות
 - `lib/`: three.js ו-three-vrm (MIT) והגופנים (OFL)
 - `chars/`: הדמויות
-- `wolf/`, `medusa/`, `priest/`, `grave/`, `grd/`, `ice/` (מלכת הקרח) וקובצי `*-model.js`: מפלצות וכוחות
+- `wolf/`, `medusa/`, `priest/`, `grave/`, `grd/`, `ice/` (מלכת הקרח), `ninja/` (השומרים של הנינג'ה) וקובצי `*-model.js`: מפלצות וכוחות
 - `moves.js`: תנועות, `audio.js`: צלילים, `tex.js`: טקסטורות, `pics.js`: תמונות לתפריט
 
 - `models/`: דפי המודלים המקוריים: `new-fighters` (13 לוחמים), `guardian` (השומר), `phoenix` (פיניקס), `dawn-whale` (לווייתן השחר)
