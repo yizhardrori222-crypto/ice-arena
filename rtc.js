@@ -3,14 +3,14 @@
    after the #, which browsers never send to a site. If the networks refuse a straight line, the fight itself goes through a mailbox, locked the same way.
    The result looks like a room with two people: peers(), presence(patch), onPeers(changed). */
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];/* PeerJS's public relay, with its public password */
-const MQTT=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],MAX=12000;
+const MQTT=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'],MAX=12000;
 const E=new TextEncoder(),T=new TextDecoder(),now=()=>performance.now();
 const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 export const newKey=()=>b64(crypto.getRandomValues(new Uint8Array(16))),isKey=k=>/^[\w-]{22}$/.test(k);
 const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',E.encode(s))),hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
 /* ---- mailboxes. Each one: send(text), and got(text) when the other side left something. They reconnect by themselves ---- */
 function box(url,proto,make){const B={up:false,heard:0,send(){},poke(){},close(){}};let ws,dead=false,wait=800,tm=0,beat=0;
- const open=()=>{clearTimeout(tm);if(dead)return;try{ws=new WebSocket(url,proto)}catch(e){return}ws.binaryType='arraybuffer';const me=ws,slow=setTimeout(()=>{if(!B.up&&ws===me)me.close()},12000),h=make(ws,()=>{if(ws!==me)return;B.up=true;wait=800;B.onup?.()},t=>{B.heard=now();B.got?.(t)});
+ const open=()=>{clearTimeout(tm);if(dead)return;try{ws=new WebSocket(typeof url==='function'?url():url,proto)}catch(e){return}ws.binaryType='arraybuffer';const me=ws,slow=setTimeout(()=>{if(!B.up&&ws===me)me.close()},12000),h=make(ws,()=>{if(ws!==me)return;B.up=true;wait=800;B.onup?.()},t=>{B.heard=now();B.got?.(t)});
   ws.onopen=()=>{h.open();clearInterval(beat);beat=setInterval(()=>me.readyState===1&&h.beat(),h.every)};ws.onmessage=e=>{try{h.msg(e.data)}catch(x){}};B.send=t=>{if(B.up&&me.readyState===1&&me.bufferedAmount<65536)h.send(t)};
   ws.onclose=()=>{clearTimeout(slow);if(ws!==me)return;B.up=false;clearInterval(beat);if(!dead){tm=setTimeout(open,wait);wait=Math.min(15000,wait*1.8)}}};
  B.poke=()=>{if(!dead&&(!ws||ws.readyState>1)){wait=800;open()}};B.close=()=>{dead=true;clearTimeout(tm);clearInterval(beat);ws?.close()};B.open=open;return B}
@@ -59,18 +59,25 @@ export async function connect(key,host,note=()=>{},hide=false){if(!isKey(key))th
   _:{boxes,cut:()=>{if(pc){tries=9;drop()}}}}}
 /* ---- the lobby: who has the game open right now ----
    Everyone calls out a small card every few seconds. An invitation is locked so that only the one invited can read it, and only the one who sent it could have written it. */
+/* The lobby over PeerJS, for networks that let only ordinary web traffic through. That server has no list of who is there, so everyone takes one of a few known seats and calls out to all of them */
+const SEATS=12,seat=i=>'ice-arena-lobby-1-'+i;
+const seatBox=()=>{let i=Math.floor(Math.random()*SEATS),tries=0;const tok=hex(crypto.getRandomValues(new Uint8Array(8)));return box(()=>`wss://0.peerjs.com/peerjs?key=peerjs&id=${seat(i)}&token=${tok}&version=1.5.5`,[],(ws,up,got)=>({every:5000,open(){},beat(){ws.send('{"type":"HEARTBEAT"}')},send(t){for(let k=0;k<SEATS;k++)if(k!==i)ws.send(JSON.stringify({type:'CANDIDATE',dst:seat(k),payload:t}))},
+ msg(d){if(typeof d!=='string'||d.length>MAX)return;const m=JSON.parse(d);if(m.type==='OPEN'){tries=0;up()}else if(m.type==='ID-TAKEN'){if(++tries<SEATS)i=(i+1)%SEATS;ws.close()}else if(m.type==='CANDIDATE'&&typeof m.payload==='string')got(m.payload)}}))};
+/* a player's tag comes from his key, so nobody can simply write down someone else's */
+const SYM='0289PYLQGRJCUV',tagOf=async p=>{const h=await crypto.subtle.digest('SHA-256',un(p));let n=new DataView(h).getBigUint64(0),t='';for(let i=0;i<8;i++){t+=SYM[Number(n%14n)];n/=14n}return t};
+export const cleanTag=s=>{const t=String(s).toUpperCase().replace(/O/g,'0').replace(/[^0-9A-Z]/g,'');return t.length===8&&[...t].every(c=>SYM.includes(c))?t:''};
 const LOBBY='ice-arena-fights/lobby-1',CALL=4000,GONE=14000;
 export async function lobby(card,on){const C={name:'ECDH',namedCurve:'P-256'};let jwk=null,priv,pub;try{jwk=JSON.parse(localStorage.getItem('arena-me')??'null')}catch(e){}
  try{priv=await crypto.subtle.importKey('jwk',jwk,C,false,['deriveKey'])}catch(e){const k=await crypto.subtle.generateKey(C,true,['deriveKey']);jwk=await crypto.subtle.exportKey('jwk',k.privateKey);priv=k.privateKey;try{localStorage.setItem('arena-me',JSON.stringify(jwk))}catch(e){}}
- pub=b64(new Uint8Array([4,...un(jwk.x),...un(jwk.y)]));const sid=b64(crypto.getRandomValues(new Uint8Array(9))),all=new Map(),locks=new Map(),seen=new Set(),boxes=MQTT.map(u=>mqttBox(u,LOBBY,LOBBY));let dead=false,callT=-1e9,secs=0,many=0,n=0;
+ pub=b64(new Uint8Array([4,...un(jwk.x),...un(jwk.y)]));const sid=b64(crypto.getRandomValues(new Uint8Array(9))),all=new Map(),locks=new Map(),seen=new Set(),boxes=[seatBox(),...MQTT.map(u=>mqttBox(u,LOBBY,LOBBY))];let dead=false,callT=-1e9,secs=0,many=0,n=0;
  const lockOf=p=>{if(!locks.has(p)){if(locks.size>200)locks.clear();locks.set(p,(async()=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',un(p),C,false,[])},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']))())}return locks.get(p)};
  const out=t=>{for(const b of boxes)b.send(t)},call=()=>{callT=now();const c=card();out(JSON.stringify(c?{k:'i',s:sid,p:pub,c}:{k:'x',s:sid}))};
  const send=async(to,o)=>{const p=all.get(to);if(!p)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:E.encode(sid+to)},await lockOf(p.pub),E.encode(JSON.stringify({...o,n:sid+ ++n})));out(JSON.stringify({k:'m',s:sid,t:to,p:pub,v:b64(iv),d:b64(new Uint8Array(c))}))};
  const read=async t=>{if(dead||t.length>2000)return;const sec=Math.floor(now()/1000);if(sec!==secs){secs=sec;many=0}if(++many>400)return;let m;try{m=JSON.parse(t)}catch(e){return}if(!m||typeof m.s!=='string'||!/^[\w-]{12}$/.test(m.s)||m.s===sid)return;
   if(m.k==='x'){if(all.delete(m.s))on.change();return}if(typeof m.p!=='string'||!/^[\w-]{87}$/.test(m.p))return;const old=all.get(m.s);if(old&&old.pub!==m.p)return;
-  if(m.k==='i'&&m.c&&typeof m.c==='object'){if(!old&&all.size>=80)return;const s=JSON.stringify(m.c);all.set(m.s,{sid:m.s,pub:m.p,card:m.c,raw:s,at:now()});if(!old)callT=Math.min(callT,now()-CALL+300+Math.random()*900);if(old?.raw!==s)on.change()}
+  if(m.k==='i'&&m.c&&typeof m.c==='object'){if(!old&&all.size>=80)return;const s=JSON.stringify(m.c);all.set(m.s,{sid:m.s,pub:m.p,card:m.c,raw:s,at:now(),born:old?.born??now(),tag:old?.tag??''});if(!old)tagOf(m.p).then(t=>{const p=all.get(m.s);if(p){p.tag=t;on.change()}},()=>all.delete(m.s));if(!old)callT=Math.min(callT,now()-CALL+300+Math.random()*900);if(old?.raw!==s)on.change()}
   else if(m.k==='m'&&m.t===sid&&old&&typeof m.v==='string'&&typeof m.d==='string')try{const o=JSON.parse(T.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(m.v),additionalData:E.encode(m.s+sid)},await lockOf(m.p),un(m.d))));if(seen.has(o.n))return;seen.add(o.n);if(seen.size>500)seen.delete(seen.values().next().value);on.note(m.s,o)}catch(e){}};
  for(const b of boxes){b.got=read;b.onup=()=>{call();on.change()};b.open()}
  const tm=setInterval(()=>{const t=now();let c=0;for(const[k,p]of all)if(t-p.at>GONE){all.delete(k);c=1}if(c)on.change();if(t-callT>CALL)call()},500),back=()=>{if(document.visibilityState==='visible'){for(const b of boxes)b.poke();call()}};
  document.addEventListener('visibilitychange',back);addEventListener('online',back);addEventListener('pageshow',back);addEventListener('pagehide',()=>out(JSON.stringify({k:'x',s:sid})));
- return{sid,up:()=>boxes.some(b=>b.up),people:()=>[...all.values()],send,call,tag:b64(await crypto.subtle.digest('SHA-256',un(pub)).then(x=>new Uint8Array(x))).replace(/[-_]/g,'').slice(0,4).toUpperCase()}}
+ return{sid,up:()=>boxes.some(b=>b.up),ways:()=>[boxes.filter(b=>b.up).length,boxes.length],people:()=>[...all.values()],send,call,tag:await tagOf(pub)}}
