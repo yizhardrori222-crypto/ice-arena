@@ -20,8 +20,10 @@ export const band=L=>BAND.find(b=>L<=b[0])[1];
 export function bot(L,me){const boss=L%10===0,c=who(L,me),j=Math.max(1,HARD.findIndex(h=>h[0]>=L)),a=HARD[j-1],b=HARD[j],t=(L-a[0])/(b[0]-a[0]),v=i=>a[i]+(b[i]-a[i])*t;return{L,c,boss,pow:v(7)+(boss&&L<100?.05:0),i:L<=10?0:L<=50?1:2,q:{n:band(L),k:v(1),d:v(2),w:v(3),t:v(4),g:v(5),c:v(6)}}}
 /* one fight is over. A win is a stage up and a pack (a golden one after a boss), and a loss takes nothing */
 export function result(s,win){if(!win){s.lost++;return{win}}const L=s.L,gold=L%10===0?1:0;s.won++;s.packs.push(gold);const up=L<LAST;if(up)s.L++;else s.champ=1;return{win,from:L,to:s.L,gold,tier:up&&tierOf(s.L)>tierOf(L),champ:!up}}
-/* open one: a new fighter, or a level for one you have. The very first pack, every golden one and every ninth dry one hold someone new */
+/* for testing: every fighter at once. The ones you have keep their level */
+export const all=s=>{for(const i of ALL)s.own[i]??=1;s.dry=0;save(s)};
+/* open one: a new fighter, or a level for one you have. The very first pack, every golden one and every third one in a dry row hold someone new */
 export function open(s,me,R=Math.random){if(!s.packs.length)return null;const gold=s.packs.shift(),no=ALL.filter(i=>!s.own[i]);let g;
- if(no.length&&(s.n===0||gold||s.dry>=8||R()<.1)){const W=gold?[0,10,25,35,30]:[0,54,27,13,6],w=no.map(i=>s.n===0?(ROF[i]===1?1:0):W[ROF[i]]/no.filter(j=>ROF[j]===ROF[i]).length),T=w.reduce((a,b)=>a+b,0);let r=R()*T,k=0;while(k<no.length-1&&(r-=w[k])>=0)k++;if(!w[k])k=w.findIndex(x=>x>0);s.own[no[k]]=1;s.dry=0;g={c:no[k],isNew:true,lv:1,gold}}
+ if(no.length&&(s.n===0||gold||s.dry>=2||R()<.3)){const W=gold?[0,10,25,35,30]:[0,54,27,13,6],w=no.map(i=>s.n===0?(ROF[i]===1?1:0):W[ROF[i]]/no.filter(j=>ROF[j]===ROF[i]).length),T=w.reduce((a,b)=>a+b,0);let r=R()*T,k=0;while(k<no.length-1&&(r-=w[k])>=0)k++;if(!w[k])k=w.findIndex(x=>x>0);s.own[no[k]]=1;s.dry=0;g={c:no[k],isNew:true,lv:1,gold}}
  else{const a=ALL.filter(i=>s.own[i]&&s.own[i]<TOP);s.dry++;if(!a.length)g={c:me,max:true,lv:TOP,gold};else{const c=a.includes(me)&&R()<.45?me:a[Math.floor(R()*a.length)],n=gold?2:1,was=s.own[c];s.own[c]=Math.min(TOP,was+n);g={c,was,lv:s.own[c],gold}}}
  s.n++;save(s);return g}

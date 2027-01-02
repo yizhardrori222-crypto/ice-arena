@@ -1,5 +1,5 @@
-const VER='904e5c';
-import * as CAR from './career.js?v=eb3ad2';
+const VER='cb1c20';
+import * as CAR from './career.js?v=5b1e99';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -2911,7 +2911,7 @@ requestAnimationFrame(loop);
   if(r.isNew)d.append(btn('לשחק עם הדמות הזאת','ry',()=>wait(async()=>{await loadMe(r.c);META.show();home()})));if(S_.packs.length)d.append(btn('עוד חבילה',r.isNew?'':'ry',pack));d.append(btn('המשך',r.isNew||S_.packs.length?'':'ry',home));return[d]});
  /* ---- choosing a fighter ---- */
  META.fighters=async f=>{if(cine()||NET.on||busy)return;then=f??null;if(!META.on)META.show();sel=who;scr('fighters',fighters)};
- const fighters=()=>{const a=el('div','fg'),d=el('div','fd'),n=CAR.ALL.filter(i=>S_.own[i]).length,m=META.main(sel),own=META.owns(sel),r=rar(sel),lv=S_.own[m]??1;
+ const fighters=()=>{const a=el('div','fg'),d=el('div','fd'),n=CAR.ALL.filter(i=>S_.own[i]).length,m=META.main(sel),own=META.owns(sel),r=rar(sel),lv=S_.own[m]??1;if(n<CAR.ALL.length)a.append(btn('לבדיקה: לקבל את כל הלוחמים','getall',()=>{CAR.all(S_);play('perfect',.8,1);scr('fighters',fighters)}));
   for(const i of[...CAR.ALL].sort((a,b)=>CAR.ROF[a]-CAR.ROF[b]||a-b)){const q=rar(i),o=!!S_.own[i],b=btn(null,'fc'+(o?'':' no')+(i===m?' sel':''),()=>{sel=i===META.main(who)?who:i;scr('fighters',fighters,1)});b.style.setProperty('--r',q.c);b.setAttribute('aria-pressed',i===m);b.append(img(pics.c[i]),el('span','rr',q.n),el('b','',nameOf(i)),el('small','',o?'רמה '+S_.own[i]:'נעול'));a.append(b)}
   d.style.setProperty('--r',r.c);const tx=el('div');tx.append(el('h3','',nameOf(m)),el('p','',own?'רמה '+lv+' מתוך '+CAR.TOP+' · כוח '+pct(m):'נמצא בחבילות. מקבלים חבילה על כל ניצחון.'));const br=el('div','bar_'),fi=el('i');fi.style.width=(own?lv/CAR.TOP*100:0)+'%';br.append(fi);tx.append(br);const pw=el('div','pw');pw.append(img(pics.p[pwOf(m)]));const pt=el('p');pt.append(el('b','',META.txt[0][pwOf(m)]+'. '),META.txt[1][pwOf(m)]);pw.append(pt);d.append(tx,pw);
   const sk=CAST.map((_,i)=>i).filter(i=>META.main(i)===m);if(own&&sk.length>1){const s=el('div','sk');s.append(el('span','','מראה:'));for(const i of sk){const b=btn(null,i===sel?'sel':'',()=>{sel=i;scr('fighters',fighters,1)});b.setAttribute('aria-label','מראה '+(sk.indexOf(i)+1));b.append(img(pics.c[i]));s.append(b)}d.append(s)}
